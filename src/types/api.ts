@@ -30,6 +30,9 @@ export type Model = {
     };
   };
   skus: Sku[];
+  // Relative to https://www.decathlon.fr/
+  url?: string;
+  sparePartsUrl?: string;
   leadTimes?: { channels: string[]; values: { id: string }[] }[];
 };
 

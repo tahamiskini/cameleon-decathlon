@@ -41,6 +41,8 @@ const model = z
       })
       .passthrough(),
     skus: z.array(sku).min(1),
+    url: optionalText,
+    sparePartsUrl: optionalText,
     leadTimes: z
       .array(
         z.object({
@@ -136,4 +138,10 @@ export const FIELD_ROLES: Record<string, string> = {
   'profile.packSize': 'Articles par lot (calculé)',
   'profile.sizeGuide.kind': 'height | shoe | plain (calculé)',
   'context.level': 'Niveau du visiteur : auto | débutant | confirmé | expert',
+  'context.terrain':
+    'Terrain choisi dans « Sur le terrain » (?terrain=), ex. chemin-boueux',
+  'ecosystem.accessories': 'Accessoires conseillés (fiche ou suggestion)',
+  'ecosystem.terrains': 'Scénarios de terrain du produit',
+  'ecosystem.secondLife.variant': 'full | compact : section Seconde vie',
+  'ecosystem.demoReviews': 'Avis de démonstration (synthétiques, étiquetés)',
 };

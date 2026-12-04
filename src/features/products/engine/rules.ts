@@ -2,6 +2,7 @@ import * as z from 'zod';
 
 import { Product } from '@/types/api';
 
+import { Ecosystem } from '../data/ecosystem';
 import { ProductProfile } from '../lib/personality';
 
 import {
@@ -19,7 +20,10 @@ import {
 export type Facts = {
   product: Product;
   profile: ProductProfile;
-  context: { level: VisitorLevel };
+  // Accessories, terrains, second life, demo reviews (when known).
+  ecosystem?: Ecosystem;
+  // terrain: scenario id picked in "Sur le terrain" (?terrain=).
+  context: { level: VisitorLevel; terrain?: string };
 };
 
 export const VISITOR_LEVELS = [
