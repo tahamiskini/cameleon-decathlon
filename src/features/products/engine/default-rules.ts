@@ -256,7 +256,6 @@ export const DEFAULT_RULES: RuleInput[] = [
           type: 'maintenance',
           region: 'main',
           order: 71,
-          settings: { workshop: true },
         },
       },
     ],
@@ -380,6 +379,240 @@ export const DEFAULT_RULES: RuleInput[] = [
     ],
   },
   {
+    id: 'terrain-dossier',
+    description:
+      'Scénarios de terrain : section « Sur le terrain », qui surligne les composants utiles.',
+    priority: 35,
+    when: {
+      all: [
+        { fact: 'ecosystem.terrains', op: 'exists' },
+        { fact: 'profile.archetype', op: 'eq', value: 'expedition' },
+      ],
+    },
+    then: [
+      {
+        op: 'add',
+        block: {
+          key: 'terrain-heading',
+          section: 'terrain',
+          type: 'heading',
+          region: 'main',
+          order: 25,
+          navLabel: 'Sur le terrain',
+          settings: { text: 'Sur le terrain' },
+        },
+      },
+      {
+        op: 'add',
+        block: {
+          key: 'terrain',
+          section: 'terrain',
+          type: 'terrain',
+          region: 'main',
+          order: 26,
+        },
+      },
+    ],
+  },
+  {
+    id: 'terrain-express',
+    description:
+      'Scénarios de terrain sur la fiche express : un sélecteur compact.',
+    priority: 35,
+    when: {
+      all: [
+        { fact: 'ecosystem.terrains', op: 'exists' },
+        { fact: 'profile.archetype', op: 'eq', value: 'grab-and-go' },
+      ],
+    },
+    then: [
+      {
+        op: 'add',
+        block: {
+          key: 'terrain',
+          type: 'terrain',
+          region: 'main',
+          order: 5,
+          settings: { wide: true, title: 'Sur le terrain' },
+        },
+      },
+    ],
+  },
+  {
+    id: 'accessories-dossier',
+    description:
+      'Produit technique : « Pour aller plus loin », accessoires conseillés.',
+    priority: 36,
+    when: {
+      all: [
+        { fact: 'ecosystem.accessories', op: 'exists' },
+        { fact: 'profile.archetype', op: 'eq', value: 'expedition' },
+      ],
+    },
+    then: [
+      {
+        op: 'add',
+        block: {
+          key: 'accessories-heading',
+          section: 'accessories',
+          type: 'heading',
+          region: 'main',
+          order: 50,
+          navLabel: 'Pour aller plus loin',
+          settings: { text: 'Pour aller plus loin' },
+        },
+      },
+      {
+        op: 'add',
+        block: {
+          key: 'accessories',
+          section: 'accessories',
+          type: 'accessories',
+          region: 'main',
+          order: 51,
+        },
+      },
+    ],
+  },
+  {
+    id: 'accessories-express',
+    description:
+      'Produit du quotidien : accessoires seulement pour un visiteur confirmé ou expert.',
+    priority: 36,
+    when: {
+      all: [
+        { fact: 'ecosystem.accessories', op: 'exists' },
+        { fact: 'profile.archetype', op: 'eq', value: 'grab-and-go' },
+        { fact: 'context.level', op: 'in', value: ['confirmé', 'expert'] },
+      ],
+    },
+    then: [
+      {
+        op: 'add',
+        block: {
+          key: 'accessories',
+          type: 'accessories',
+          region: 'main',
+          order: 64,
+          settings: { wide: true, title: 'Pour aller plus loin' },
+        },
+      },
+    ],
+  },
+  {
+    id: 'second-life',
+    description:
+      'Seconde vie : réparable, garanti, revendable. Protégée, l’IA ne peut pas la retirer.',
+    priority: 37,
+    when: { fact: 'ecosystem.secondLife.variant', op: 'eq', value: 'full' },
+    then: [
+      {
+        op: 'add',
+        block: {
+          key: 'second-life-heading',
+          section: 'second-life',
+          type: 'heading',
+          region: 'main',
+          order: 80,
+          protected: true,
+          navLabel: 'Seconde vie',
+          settings: { text: 'Seconde vie' },
+        },
+      },
+      {
+        op: 'add',
+        block: {
+          key: 'second-life',
+          section: 'second-life',
+          type: 'second-life',
+          region: 'main',
+          order: 81,
+          protected: true,
+        },
+      },
+    ],
+  },
+  {
+    id: 'second-life-compact',
+    description:
+      'Produit du quotidien : « Faire durer » (entretien, garantie) remplace l’entretien.',
+    priority: 37,
+    when: { fact: 'ecosystem.secondLife.variant', op: 'eq', value: 'compact' },
+    then: [
+      { op: 'remove', key: 'care' },
+      {
+        op: 'add',
+        block: {
+          key: 'second-life',
+          type: 'second-life',
+          region: 'main',
+          order: 30,
+          protected: true,
+        },
+      },
+    ],
+  },
+  {
+    id: 'reviews-dossier',
+    description:
+      'Avis : note réelle Decathlon + avis de démonstration classés pour le visiteur.',
+    priority: 38,
+    when: {
+      all: [
+        { fact: 'ecosystem.demoReviews', op: 'exists' },
+        { fact: 'profile.archetype', op: 'eq', value: 'expedition' },
+      ],
+    },
+    then: [
+      {
+        op: 'add',
+        block: {
+          key: 'reviews-heading',
+          section: 'reviews',
+          type: 'heading',
+          region: 'main',
+          order: 90,
+          navLabel: 'Avis',
+          settings: { text: 'Avis' },
+        },
+      },
+      {
+        op: 'add',
+        block: {
+          key: 'reviews',
+          section: 'reviews',
+          type: 'reviews',
+          region: 'main',
+          order: 91,
+        },
+      },
+    ],
+  },
+  {
+    id: 'reviews-express',
+    description:
+      'Avis sur la fiche express : les 3 plus utiles pour le visiteur.',
+    priority: 38,
+    when: {
+      all: [
+        { fact: 'ecosystem.demoReviews', op: 'exists' },
+        { fact: 'profile.archetype', op: 'eq', value: 'grab-and-go' },
+      ],
+    },
+    then: [
+      {
+        op: 'add',
+        block: {
+          key: 'reviews',
+          type: 'reviews',
+          region: 'main',
+          order: 70,
+          settings: { wide: true, title: 'Avis' },
+        },
+      },
+    ],
+  },
+  {
     id: 'visitor-beginner',
     description: 'Visiteur débutant : ton simple, moins de technique.',
     priority: 50,
@@ -420,6 +653,56 @@ export const DEFAULT_RULES: RuleInput[] = [
           order: 62,
         },
       },
+      // Every accessory, in technical words.
+      {
+        op: 'update',
+        key: 'accessories',
+        patch: { settings: { limit: 0, plain: false } },
+      },
+    ],
+  },
+  {
+    id: 'accessories-beginner',
+    description: 'Visiteur débutant : 2 accessoires, expliqués sans jargon.',
+    priority: 51,
+    when: {
+      all: [
+        { fact: 'context.level', op: 'eq', value: 'débutant' },
+        { fact: 'profile.archetype', op: 'eq', value: 'expedition' },
+      ],
+    },
+    then: [
+      {
+        op: 'update',
+        key: 'accessories',
+        patch: { settings: { limit: 2, plain: true } },
+      },
+    ],
+  },
+  {
+    id: 'terrain-mud',
+    description:
+      'Terrain « chemin boueux » : l’entretien remonte juste après le terrain.',
+    priority: 60,
+    when: { fact: 'context.terrain', op: 'eq', value: 'chemin-boueux' },
+    then: [
+      { op: 'update', key: 'workshop-heading', patch: { order: 27 } },
+      { op: 'update', key: 'maintenance', patch: { order: 28 } },
+    ],
+  },
+  {
+    id: 'terrain-bikepacking',
+    description:
+      'Terrain « bikepacking » : les accessoires et la limite de charge remontent.',
+    priority: 60,
+    when: { fact: 'context.terrain', op: 'eq', value: 'bikepacking' },
+    then: [
+      { op: 'update', key: 'accessories-heading', patch: { order: 27 } },
+      { op: 'update', key: 'accessories', patch: { order: 28 } },
+      { op: 'update', key: 'safety-heading', patch: { order: 28.1 } },
+      { op: 'update', key: 'warning', patch: { order: 28.2 } },
+      { op: 'update', key: 'lab-tests', patch: { order: 28.3 } },
+      { op: 'update', key: 'manual', patch: { order: 28.4 } },
     ],
   },
 ];

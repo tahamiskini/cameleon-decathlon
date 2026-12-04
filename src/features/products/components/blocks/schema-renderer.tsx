@@ -27,6 +27,8 @@ const BlockSlot = ({ block }: { block: Block }) => {
     <div
       data-block={block.key}
       className={cn(
+        // Full row in the express card's grid.
+        block.settings.wide === true && 'md:col-span-full',
         inspect &&
           'relative rounded-sm outline-dashed outline-1 outline-offset-4 outline-primary/40',
       )}

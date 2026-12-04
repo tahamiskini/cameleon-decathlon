@@ -1,5 +1,7 @@
 import * as z from 'zod';
 
+import { fold } from '../engine/text';
+
 // What the product lives with: accessories, terrains, second life, demo
 // reviews. Keyed by product id and validated like the product JSON.
 //
@@ -376,10 +378,6 @@ export const ECOSYSTEMS: Record<string, Ecosystem> = {
 
 export const getEcosystem = (productId: string): Ecosystem | undefined =>
   ECOSYSTEMS[productId];
-
-// Case and accent insensitive, for keyword matches in French copy.
-export const fold = (s: string) =>
-  s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[-’']/g, ' ').toLowerCase();
 
 export const matchesTerrain = (textValue: string, terrain?: Terrain) =>
   !!terrain && terrain.keywords.some((k) => fold(textValue).includes(fold(k)));

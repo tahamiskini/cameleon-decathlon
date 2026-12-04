@@ -18,10 +18,9 @@ import {
 import * as React from 'react';
 
 import { Button } from '@/components/ui/button';
-import { useNotifications } from '@/components/ui/notifications';
 import { cn } from '@/utils/cn';
 
-import { Block } from '../../engine/page-schema';
+import { matchesTerrain } from '../../data/ecosystem';
 import {
   ColorPicker,
   EcoImpact,
@@ -31,15 +30,18 @@ import {
 } from '../product-bits';
 import { SizeAdvisor } from '../size-advisor';
 
+import { BlockProps, setting } from './block-props';
+import {
+  Accessories,
+  Reviews,
+  SecondLife,
+  TerrainPicker,
+  bookWorkshop,
+} from './ecosystem-blocks';
 import { currentModel, useCopy, usePageRuntime } from './page-runtime';
 
 // Block registry: block type → component. A schema can only place blocks
 // that exist here; anything else is skipped by the renderer.
-
-type BlockProps = { block: Block };
-
-const setting = <T,>(block: Block, key: string, fallback: T): T =>
-  (block.settings[key] as T | undefined) ?? fallback;
 
 const Gallery = ({ block }: BlockProps) => {
   const { product, color, zen } = usePageRuntime();
@@ -201,8 +203,11 @@ const BENEFIT_ICONS: [RegExp, LucideIcon][] = [
 const benefitIcon = (label: string) =>
   BENEFIT_ICONS.find(([re]) => re.test(label))?.[1] ?? Check;
 
+// Picked terrain: matching rows get the stamp-yellow highlighter.
+const TERRAIN_MARK = 'border-stamp bg-[hsl(46_100%_92%)]';
+
 const Benefits = ({ block }: BlockProps) => {
-  const { product } = usePageRuntime();
+  const { product, terrain } = usePageRuntime();
   const grid = setting<string>(block, 'variant', 'chips') === 'grid';
   if (!grid) {
     return (
@@ -213,7 +218,10 @@ const Benefits = ({ block }: BlockProps) => {
             <li
               key={b.productBenefitId}
               title={b.productBenefitValue}
-              className="inline-flex items-center gap-2 rounded-md border bg-card py-1.5 pl-1.5 pr-3"
+              className={cn(
+                'inline-flex items-center gap-2 rounded-md border bg-card py-1.5 pl-1.5 pr-3 transition-[background-color,border-color] duration-200',
+                matchesTerrain(b.productBenefitLabel, terrain) && TERRAIN_MARK,
+              )}
             >
               <span className="grid size-7 place-items-center rounded bg-accent text-primary">
                 <Icon className="size-4" aria-hidden strokeWidth={1.75} />
@@ -234,7 +242,10 @@ const Benefits = ({ block }: BlockProps) => {
         return (
           <li
             key={b.productBenefitId}
-            className="flex gap-3 rounded-md border bg-card p-3"
+            className={cn(
+              'flex gap-3 rounded-md border bg-card p-3 transition-[background-color,border-color] duration-200',
+              matchesTerrain(b.productBenefitLabel, terrain) && TERRAIN_MARK,
+            )}
           >
             <span className="grid size-9 shrink-0 place-items-center rounded-md bg-accent text-primary">
               <Icon className="size-5" aria-hidden strokeWidth={1.75} />
@@ -438,17 +449,36 @@ const Heading = ({ block }: BlockProps) => (
 );
 
 const Components = ({ block }: BlockProps) => {
-  const { product } = usePageRuntime();
+  const { product, terrain } = usePageRuntime();
+  const useful = (f: (typeof product.functionalities)[number]) =>
+    matchesTerrain(f.functionalityTitle, terrain);
+  // With a terrain, what matters there comes first (and survives the limit).
   const items = product.functionalities
     .filter((f) => !/taille|poids/i.test(f.functionalityTitle))
+    .map((f, i) => ({ f, i }))
+    .sort((a, b) => Number(useful(b.f)) - Number(useful(a.f)) || a.i - b.i)
+    .map(({ f }) => f)
     .slice(0, setting(block, 'limit', Infinity));
   return (
     <div className="divide-y rounded-md border bg-card">
       {items.map((f) => (
         <details key={f.functionalityTitle} className="group">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3.5 hover:bg-accent/50 [&::-webkit-details-marker]:hidden">
-            <span className="font-display text-lg font-bold uppercase tracking-[0.01em]">
-              {f.functionalityTitle.toLowerCase()}
+            <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span
+                className={cn(
+                  'font-display text-lg font-bold uppercase tracking-[0.01em]',
+                  useful(f) &&
+                    'rounded-sm bg-[hsl(46_100%_88%)] px-1 shadow-[inset_0_-0.4em_0_hsl(var(--stamp))]',
+                )}
+              >
+                {f.functionalityTitle.toLowerCase()}
+              </span>
+              {useful(f) && terrain && (
+                <span className="field-label text-foreground">
+                  Utile · {terrain.label}
+                </span>
+              )}
             </span>
             <ChevronDown
               className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
@@ -521,12 +551,6 @@ const Manual = () => (
 
 const Maintenance = ({ block }: BlockProps) => {
   const { product } = usePageRuntime();
-  const bookWorkshop = () =>
-    useNotifications.getState().addNotification({
-      type: 'info',
-      title: 'Atelier',
-      message: 'Prise de rendez-vous atelier : à brancher sur une vraie API.',
-    });
   return (
     <div className="space-y-3">
       <div className="grid gap-3 md:grid-cols-2">
@@ -616,4 +640,8 @@ export const BLOCKS: Record<string, React.ComponentType<BlockProps>> = {
   manual: Manual,
   maintenance: Maintenance,
   'ai-pitch': AiPitch,
+  accessories: Accessories,
+  'second-life': SecondLife,
+  terrain: TerrainPicker,
+  reviews: Reviews,
 };

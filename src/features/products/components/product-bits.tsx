@@ -103,3 +103,42 @@ export const EcoImpact = ({ co2Kg }: { co2Kg: number }) => (
     </p>
   </div>
 );
+
+const SOURCES = {
+  fiche: {
+    label: 'Fiche Decathlon',
+    className: 'border-primary/40 text-primary',
+  },
+  suggestion: {
+    label: 'Suggestion',
+    className: 'border-dashed border-input text-muted-foreground',
+  },
+  service: {
+    label: 'Service Decathlon',
+    className: 'border-input text-foreground/80',
+  },
+  demo: {
+    label: 'Avis de démonstration',
+    className:
+      'border-[hsl(38_80%_45%)] bg-[hsl(46_100%_95%)] text-[hsl(30_60%_22%)]',
+  },
+} as const;
+
+// Provenance on screen: what comes from the Decathlon JSON vs what we add.
+export const SourceTag = ({
+  source,
+  className,
+}: {
+  source: keyof typeof SOURCES;
+  className?: string;
+}) => (
+  <span
+    className={cn(
+      'inline-block whitespace-nowrap rounded-sm border px-1.5 py-0.5 font-display text-[0.6875rem] font-bold uppercase leading-none tracking-[0.08em]',
+      SOURCES[source].className,
+      className,
+    )}
+  >
+    {SOURCES[source].label}
+  </span>
+);

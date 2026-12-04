@@ -33,6 +33,7 @@ const plan: AiPlan = {
   sectionOrder: ['workshop', 'size'],
   benefitsVariant: 'chips',
   componentsLimit: 3,
+  reviewOrder: [],
 };
 
 test('the request sent to the AI is compact and valid', () => {

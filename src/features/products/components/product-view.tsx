@@ -10,6 +10,7 @@ import { withViewTransition } from '@/utils/view-transition';
 
 import { useProduct } from '../api/get-product';
 import { PersonalizeResult, usePersonalize } from '../api/personalize';
+import { getEcosystem } from '../data/ecosystem';
 import { planToRule, toPersonalizeRequest } from '../engine/ai-plan';
 import { parseProduct } from '../engine/meta';
 import {
@@ -53,6 +54,7 @@ export const ProductView = ({ productId }: { productId: string }) => {
   );
   const product = parsed?.ok ? parsed.product : undefined;
   const profile = useMemo(() => product && getProfile(product), [product]);
+  const ecosystem = product && getEcosystem(product.supermodelId);
 
   const { zen, fontScale, level, setLevel } = useReadingPrefs();
   const { open: studioOpen, rules } = useStudio();
@@ -78,12 +80,34 @@ export const ProductView = ({ productId }: { productId: string }) => {
         { replace: true },
       );
     });
+
+  // The terrain too, but each choice is a history entry: Back/Forward walk
+  // through the scenarios. Unknown ids are ignored.
+  const terrain = ecosystem?.terrains.find(
+    (t) => t.id === searchParams.get('terrain'),
+  );
+  const changeTerrain = (id?: string) =>
+    withViewTransition(() =>
+      setSearchParams(
+        (params) => {
+          if (id) params.set('terrain', id);
+          else params.delete('terrain');
+          return params;
+        },
+        { preventScrollReset: true },
+      ),
+    );
+
+  const context = useMemo(
+    () => ({ level, terrain: terrain?.id }),
+    [level, terrain?.id],
+  );
   const base = useMemo(
     () =>
       product && profile
-        ? runRules(rules, { product, profile, context: { level } })
+        ? runRules(rules, { product, profile, ecosystem, context })
         : undefined,
-    [product, profile, rules, level],
+    [product, profile, ecosystem, rules, context],
   );
 
   // The AI plan becomes one more rule on top of the base page. It belongs to
@@ -101,17 +125,21 @@ export const ProductView = ({ productId }: { productId: string }) => {
         ? runRules([...rules, aiRule], {
             product,
             profile,
-            context: { level },
+            ecosystem,
+            context,
           })
         : base,
-    [product, profile, base, aiRule, rules, level],
+    [product, profile, ecosystem, base, aiRule, rules, context],
   );
 
   const runPersonalize = (goal: string) => {
     if (!product || !profile || !base) return;
     const aiLevel = level === 'auto' ? 'confirmé' : level;
     personalizeMutation.mutate(
-      toPersonalizeRequest(product, profile, base.page, aiLevel, goal),
+      toPersonalizeRequest(product, profile, base.page, aiLevel, goal, {
+        terrain,
+        reviews: ecosystem?.demoReviews,
+      }),
       {
         onSuccess: (res) =>
           withViewTransition(() =>
@@ -184,6 +212,10 @@ export const ProductView = ({ productId }: { productId: string }) => {
             product,
             profile,
             page: result.page,
+            level,
+            ecosystem,
+            terrain,
+            setTerrain: changeTerrain,
             color: activeColor,
             setColor: (hex) => withViewTransition(() => setColor(hex)),
             size,

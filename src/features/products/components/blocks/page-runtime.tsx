@@ -2,7 +2,9 @@ import { createContext, useContext } from 'react';
 
 import { Product } from '@/types/api';
 
+import { Ecosystem, Terrain } from '../../data/ecosystem';
 import { PageSchema } from '../../engine/page-schema';
+import { VisitorLevel } from '../../engine/rules';
 import { ProductProfile } from '../../lib/personality';
 
 // Everything a block may need at render time. Blocks read it from context so
@@ -11,6 +13,11 @@ export type PageRuntime = {
   product: Product;
   profile: ProductProfile;
   page: PageSchema;
+  level: VisitorLevel;
+  ecosystem?: Ecosystem;
+  // Scenario picked in "Sur le terrain" (?terrain=), undefined = none.
+  terrain?: Terrain;
+  setTerrain: (id?: string) => void;
   color: string;
   setColor: (hex: string) => void;
   size?: string;
