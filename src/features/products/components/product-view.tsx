@@ -86,16 +86,16 @@ export const ProductView = ({ productId }: { productId: string }) => {
   const terrain = ecosystem?.terrains.find(
     (t) => t.id === searchParams.get('terrain'),
   );
+  // No view transition here: its deferred update would let two quick clicks
+  // land in history out of order.
   const changeTerrain = (id?: string) =>
-    withViewTransition(() =>
-      setSearchParams(
-        (params) => {
-          if (id) params.set('terrain', id);
-          else params.delete('terrain');
-          return params;
-        },
-        { preventScrollReset: true },
-      ),
+    setSearchParams(
+      (params) => {
+        if (id) params.set('terrain', id);
+        else params.delete('terrain');
+        return params;
+      },
+      { preventScrollReset: true },
     );
 
   const context = useMemo(
