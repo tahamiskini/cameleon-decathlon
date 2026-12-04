@@ -8,6 +8,7 @@ type SizeAdvisorProps = {
   guide: SizeGuide;
   value?: string;
   onChange: (size: string) => void;
+  titled?: boolean;
 };
 
 const COPY = {
@@ -21,7 +22,12 @@ const COPY = {
   },
 } as const;
 
-export const SizeAdvisor = ({ guide, value, onChange }: SizeAdvisorProps) => {
+export const SizeAdvisor = ({
+  guide,
+  value,
+  onChange,
+  titled = false,
+}: SizeAdvisorProps) => {
   const id = useId();
   // Shoe sizes read as pointure ranges already: no slider needed.
   const copy = guide.kind === 'height' ? COPY.height : undefined;
@@ -39,7 +45,7 @@ export const SizeAdvisor = ({ guide, value, onChange }: SizeAdvisorProps) => {
 
   return (
     <fieldset className="space-y-3">
-      <legend className="field-label mb-3">
+      <legend className={titled ? 'sr-only' : 'field-label mb-3'}>
         {guide.kind === 'shoe' ? 'Pointure' : 'Taille'}
       </legend>
 

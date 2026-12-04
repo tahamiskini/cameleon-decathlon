@@ -9,7 +9,13 @@ import { formatPrice } from '../product-bits';
 import { useCopy, usePageRuntime } from './page-runtime';
 import { BLOCKS } from './registry';
 
-const BlockSlot = ({ block }: { block: Block }) => {
+const BlockSlot = ({
+  block,
+  className,
+}: {
+  block: Block;
+  className?: string;
+}) => {
   const { inspect } = usePageRuntime();
   const Component = BLOCKS[block.type];
 
@@ -29,6 +35,7 @@ const BlockSlot = ({ block }: { block: Block }) => {
       className={cn(
         // Full row in the express card's grid.
         block.settings.wide === true && 'md:col-span-full',
+        className,
         inspect &&
           'relative rounded-sm outline-dashed outline-1 outline-offset-4 outline-primary/40',
       )}
@@ -50,17 +57,23 @@ const BlockSlot = ({ block }: { block: Block }) => {
 const RegionSlots = ({
   region,
   className,
+  slotClassName,
 }: {
   region: Region;
   className?: string;
+  slotClassName?: (block: Block, index: number) => string | false;
 }) => {
   const { page, zen } = usePageRuntime();
   const blocks = blocksIn(page, region, zen);
   if (blocks.length === 0) return null;
   return (
     <div className={className}>
-      {blocks.map((b) => (
-        <BlockSlot key={b.key} block={b} />
+      {blocks.map((b, i) => (
+        <BlockSlot
+          key={b.key}
+          block={b}
+          className={slotClassName?.(b, i) || undefined}
+        />
       ))}
     </div>
   );
@@ -68,6 +81,13 @@ const RegionSlots = ({
 
 // Phones: whenever the sign-off is off screen, a bar keeps the price and the
 // way to it in reach. It points at the real sign-off, never duplicates it.
+// Express card on phones: the regions dissolve into one column that reads
+// photo, name and pitch, benefits and colour, then size and the sign-off.
+const PHONE_HEAD = new Set(['title', 'catchline']);
+const phoneMedia = (_: Block, i: number) => i === 0 && 'max-md:-order-2';
+const phoneAside = (b: Block) =>
+  PHONE_HEAD.has(b.type) ? 'max-md:-order-1' : 'max-md:order-1';
+
 const MobileSignoffBar = ({
   target,
 }: {
@@ -157,6 +177,7 @@ export const SchemaRenderer = ({
       <div
         className={cn(
           'grid gap-8 p-5 sm:px-8 sm:py-6',
+          !dossier && 'max-md:gap-5',
           hasMedia &&
             (dossier
               ? 'lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-10'
@@ -168,14 +189,27 @@ export const SchemaRenderer = ({
             region="media"
             className={cn(
               'space-y-5',
-              dossier && 'lg:sticky lg:top-6 lg:self-start',
+              dossier
+                ? 'lg:sticky lg:top-6 lg:self-start'
+                : 'max-md:contents max-md:space-y-0',
             )}
+            slotClassName={dossier ? undefined : phoneMedia}
           />
         )}
-        <div className="min-w-0">
-          <RegionSlots region="aside" className="space-y-5" />
+        <div className={cn('min-w-0', !dossier && 'max-md:contents')}>
+          <RegionSlots
+            region="aside"
+            className={cn(
+              'space-y-5',
+              !dossier && 'max-md:contents max-md:space-y-0',
+            )}
+            slotClassName={dossier ? undefined : phoneAside}
+          />
           {hasSignoff && (
-            <div className="mt-5" ref={signoffRef}>
+            <div
+              className={cn('mt-5', !dossier && 'max-md:order-2 max-md:mt-0')}
+              ref={signoffRef}
+            >
               <div className="perforation -mx-1" aria-hidden />
               <RegionSlots
                 region="signoff"

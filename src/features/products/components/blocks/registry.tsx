@@ -51,7 +51,7 @@ const Gallery = ({ block }: BlockProps) => {
   if (!main) return null;
   return (
     <figure className="space-y-2">
-      <div className="rounded-md bg-[var(--mat)] p-2 transition-[background-color] duration-500 sm:p-3">
+      <div className="overflow-hidden rounded-md bg-[var(--mat)] transition-[background-color] duration-500">
         <img
           src={main.url}
           alt={model.webLabel}
@@ -60,20 +60,24 @@ const Gallery = ({ block }: BlockProps) => {
           // React 18 only knows the lowercase attribute.
           {...{ fetchpriority: 'high' }}
           style={{ viewTransitionName: 'product-image' }}
-          className="aspect-[4/3] w-full rounded-sm object-contain sm:aspect-square sm:object-cover"
+          // Multiply: the photo's pale studio background takes the mat's tint.
+          className="aspect-[4/3] w-full object-cover mix-blend-multiply sm:aspect-square"
         />
       </div>
       {rest.length > 0 && (
         <div className="hidden grid-cols-3 gap-2 sm:grid">
           {rest.map((img) => (
-            <div key={img.url} className="rounded-md bg-[var(--mat)] p-1.5">
+            <div
+              key={img.url}
+              className="overflow-hidden rounded-md bg-[var(--mat)]"
+            >
               <img
                 src={img.url}
                 alt=""
                 width={240}
                 height={240}
                 loading="lazy"
-                className="aspect-square w-full rounded-sm object-cover"
+                className="aspect-square w-full object-cover mix-blend-multiply"
               />
             </div>
           ))}
@@ -167,10 +171,14 @@ const Readouts = () => {
   if (cells.length === 0) return null;
   return (
     <dl className="grid grid-cols-2 overflow-hidden rounded-md border sm:grid-cols-3">
-      {cells.map((c) => (
+      {cells.map((c, i) => (
         <div
           key={c.label}
-          className="-mb-px -mr-px border-b border-r px-3 py-2.5"
+          className={cn(
+            '-mb-px -mr-px border-b border-r px-3 py-2.5',
+            // The last cell fills its row: no empty box in the grid.
+            i === cells.length - 1 && lastCellSpan(cells.length),
+          )}
         >
           <dt className="field-label">{c.label}</dt>
           <dd className="mt-1.5 flex items-baseline gap-1.5">
@@ -188,6 +196,15 @@ const Readouts = () => {
 };
 
 const Availability = Readouts;
+
+// 2 columns on phones, 3 from sm.
+const lastCellSpan = (n: number) =>
+  cn(
+    n % 2 === 1 && 'col-span-2',
+    n % 3 === 0 && 'sm:col-span-1',
+    n % 3 === 1 && 'sm:col-span-3',
+    n % 3 === 2 && 'sm:col-span-2',
+  );
 
 const BENEFIT_ICONS: [RegExp, LucideIcon][] = [
   [/frottement|résistance|renfor/i, ShieldCheck],
@@ -236,20 +253,26 @@ const Benefits = ({ block }: BlockProps) => {
     );
   }
   return (
-    <ul className="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-2">
-      {product.productBenefits.map((b) => {
+    <ol className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-x-6">
+      {product.productBenefits.map((b, i) => {
         const Icon = benefitIcon(b.productBenefitLabel);
         return (
           <li
             key={b.productBenefitId}
             className={cn(
-              'flex gap-3 rounded-md border bg-card p-3 transition-[background-color,border-color] duration-200',
-              matchesTerrain(b.productBenefitLabel, terrain) && TERRAIN_MARK,
+              'flex gap-3 border-t px-1 py-3 transition-[background-color] duration-200',
+              matchesTerrain(b.productBenefitLabel, terrain) &&
+                'bg-[hsl(46_100%_92%)] shadow-[inset_0_2px_0_hsl(var(--stamp))]',
             )}
           >
-            <span className="grid size-9 shrink-0 place-items-center rounded-md bg-accent text-primary">
-              <Icon className="size-5" aria-hidden strokeWidth={1.75} />
+            <span className="tabular w-6 shrink-0 font-display text-lg font-bold leading-tight text-muted-foreground">
+              {String(i + 1).padStart(2, '0')}
             </span>
+            <Icon
+              className="mt-0.5 size-5 shrink-0 text-primary"
+              aria-hidden
+              strokeWidth={1.75}
+            />
             <span className="min-w-0">
               <span className="block font-display text-base font-bold uppercase leading-tight tracking-[0.02em]">
                 {b.productBenefitLabel}
@@ -261,7 +284,7 @@ const Benefits = ({ block }: BlockProps) => {
           </li>
         );
       })}
-    </ul>
+    </ol>
   );
 };
 
@@ -276,10 +299,16 @@ const ColorBlock = () => {
   );
 };
 
-const SizeBlock = () => {
+const SizeBlock = ({ block }: BlockProps) => {
   const { profile, size, setSize } = usePageRuntime();
   return (
-    <SizeAdvisor guide={profile.sizeGuide} value={size} onChange={setSize} />
+    <SizeAdvisor
+      guide={profile.sizeGuide}
+      value={size}
+      onChange={setSize}
+      // Under a "Ma taille" heading, a second visible label is noise.
+      titled={!!block.section}
+    />
   );
 };
 
@@ -460,10 +489,10 @@ const Components = ({ block }: BlockProps) => {
     .map(({ f }) => f)
     .slice(0, setting(block, 'limit', Infinity));
   return (
-    <div className="divide-y rounded-md border bg-card">
+    <div className="divide-y border-y">
       {items.map((f) => (
         <details key={f.functionalityTitle} className="group">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3.5 hover:bg-accent/50 [&::-webkit-details-marker]:hidden">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-1 py-3.5 hover:bg-accent/50 [&::-webkit-details-marker]:hidden">
             <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span
                 className={cn(
@@ -485,7 +514,7 @@ const Components = ({ block }: BlockProps) => {
               aria-hidden
             />
           </summary>
-          <p className="max-w-prose whitespace-pre-line px-4 pb-4 text-sm leading-relaxed text-foreground/85">
+          <p className="max-w-prose whitespace-pre-line px-1 pb-4 text-sm leading-relaxed text-foreground/85">
             {f.functionalityValue}
           </p>
         </details>
@@ -519,7 +548,7 @@ const Warning = () => (
 );
 
 const LabTests = () => (
-  <div className="flex gap-4 rounded-md border bg-card p-4">
+  <div className="flex gap-4 border-y py-4">
     <FlaskConical
       className="mt-0.5 size-6 shrink-0 text-primary"
       aria-hidden
@@ -553,13 +582,13 @@ const Maintenance = ({ block }: BlockProps) => {
   const { product } = usePageRuntime();
   return (
     <div className="space-y-3">
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid divide-y border-y md:grid-cols-2 md:divide-x md:divide-y-0">
         {[product.maintenanceAdv, product.storageAdv]
           .filter(Boolean)
           .map((text) => (
             <p
               key={text}
-              className="whitespace-pre-line rounded-md border bg-card p-4 text-sm leading-relaxed"
+              className="whitespace-pre-line py-4 text-sm leading-relaxed md:px-5 md:first:pl-0 md:last:pr-0"
             >
               {text}
             </p>
