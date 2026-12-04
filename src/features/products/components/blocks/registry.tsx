@@ -434,7 +434,7 @@ const SectionsNav = () => {
           .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
         if (visible[0]) setActive(visible[0].target.id);
       },
-      { rootMargin: '-15% 0px -70% 0px' },
+      { rootMargin: '-40px 0px -60% 0px' },
     );
     targets.forEach((t) => observer.observe(t));
     return () => observer.disconnect();

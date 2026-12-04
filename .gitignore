@@ -42,3 +42,4 @@ mocked-db.json
 # impeccable runtime
 .impeccable/review/
 .impeccable/hook.cache.json
+.playwright-mcp/
